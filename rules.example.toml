@@ -1,0 +1,18 @@
+# Copy to rules.toml. Every `when` key must match. `run` is an argv list, not a shell string.
+# Placeholders: {issue.identifier} {issue.title} {issue.url} {issue.team} {issue.creator} {issue.label}
+
+[[rule]]
+name = "triage-new-bugs"
+on   = "linear.issue.created"
+when = { team = "ENG", label = "bug" }
+run  = ["claude", "-p", "Triage {issue.identifier}: {issue.title}. Read-only. Post findings as a comment."]
+cwd  = "~/repos/app"
+timeout = 600
+
+[[rule]]
+name = "implement-when-labeled-agent"
+on   = "linear.issue.labeled"
+when = { label = "agent" }
+run  = ["kiro-cli", "chat", "--no-interactive", "Implement {issue.identifier}: {issue.title} ({issue.url}). Open a PR."]
+cwd  = "~/repos/app"
+timeout = 1800

@@ -1,0 +1,8 @@
+[
+  {"type": "linear.issue.created",
+   "issue": {"id": "a1", "identifier": "ENG-101", "title": "Login button does nothing on Safari", "url": "https://linear.app/acme/issue/ENG-101", "labels": ["bug"], "team": "ENG", "creator": "Mia"}},
+  {"type": "linear.issue.created",
+   "issue": {"id": "a2", "identifier": "DES-7", "title": "New brand colors", "url": "https://linear.app/acme/issue/DES-7", "labels": [], "team": "DES", "creator": "Leo"}},
+  {"type": "linear.issue.labeled",
+   "issue": {"id": "a3", "identifier": "ENG-102", "title": "Add dark mode toggle", "url": "https://linear.app/acme/issue/ENG-102", "labels": ["agent"], "label": "agent", "team": "ENG", "creator": "Mia"}}
+]

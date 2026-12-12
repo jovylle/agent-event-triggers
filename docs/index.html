@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-event-triggers: when something happens, start your agent</title>
+<meta name="description" content="A tiny rules file that starts Claude Code, Kiro CLI or any agent harness when a Linear issue is created or labeled. Standard library Python. Dry-run by default.">
+<meta property="og:title" content="agent-event-triggers">
+<meta property="og:description" content="When something happens, start your agent.">
+<meta property="og:image" content="poster.jpg">
+<style>
+  :root { --bg:#0b1020; --panel:#141b33; --line:#232c4b; --text:#f2f5ff; --dim:#a7b1d1; --blue:#4f8cff; --amber:#ffb020; --green:#3ddc84; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  a { color:var(--blue); }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
+  header { padding:72px 0 28px; }
+  .tag { color:var(--green); font-weight:700; letter-spacing:.14em; font-size:13px; text-transform:uppercase; }
+  h1 { font-size:clamp(38px,6vw,68px); line-height:1.05; margin:12px 0 16px; letter-spacing:-.02em; }
+  .lead { color:var(--dim); font-size:21px; max-width:720px; margin:0 0 28px; }
+  .btns a { display:inline-block; padding:12px 20px; border-radius:10px; font-weight:700; text-decoration:none; margin-right:10px; }
+  .primary { background:var(--blue); color:#fff; }
+  .ghost { border:1px solid var(--line); color:var(--text); }
+  video { width:100%; border-radius:14px; border:1px solid var(--line); background:#000; display:block; margin:36px 0 12px; }
+  .cap { color:var(--dim); font-size:14px; margin-bottom:40px; }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin:24px 0 48px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--c); border-radius:12px; padding:20px; }
+  .card b { color:var(--c); letter-spacing:.12em; font-size:13px; }
+  .card h3 { margin:6px 0 8px; font-size:22px; }
+  .card p { margin:0; color:var(--dim); font-size:15px; }
+  h2 { font-size:30px; margin:48px 0 8px; letter-spacing:-.01em; }
+  pre { background:#080c1a; border:1px solid var(--line); border-radius:12px; padding:18px; overflow:auto; font:14px/1.55 ui-monospace, "SF Mono", Menlo, monospace; }
+  code { font-family:ui-monospace, "SF Mono", Menlo, monospace; }
+  p code, li code { background:var(--panel); padding:2px 6px; border-radius:6px; font-size:.9em; }
+  ul { color:var(--dim); padding-left:20px; }
+  li { margin:6px 0; }
+  .note { border-left:4px solid var(--amber); background:var(--panel); padding:14px 18px; border-radius:0 10px 10px 0; color:var(--dim); font-size:15px; }
+  footer { border-top:1px solid var(--line); margin-top:64px; padding:28px 0 48px; color:var(--dim); font-size:14px; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="tag">Open source · MIT · Python 3.11+, no dependencies</div>
+  <h1>When something happens,<br>start your agent.</h1>
+  <p class="lead">Write a rule. When a Linear issue is created or labeled, <code>agent-event-triggers</code> starts Claude Code, Kiro CLI, or any command, with the issue in the prompt.</p>
+  <div class="btns">
+    <a class="primary" href="https://github.com/jovylle/agent-event-triggers">View on GitHub</a>
+    <a class="ghost" href="#quickstart">Quickstart</a>
+  </div>
+  <video controls muted playsinline preload="metadata" poster="poster.jpg">
+    <source src="demo.mp4" type="video/mp4">
+  </video>
+  <div class="cap">13-second demo, rendered with raea (3D, local).</div>
+</header>
+
+<main class="wrap">
+  <div class="steps">
+    <div class="card" style="--c:var(--blue)"><b>1 EVENT</b><h3>An issue appears</h3><p>Created, or a label is added. Read by polling the Linear API, or pushed by a signed webhook.</p></div>
+    <div class="card" style="--c:var(--amber)"><b>2 RULE</b><h3>A rule matches</h3><p>Team, label, or any field. Every key in <code>when</code> has to match.</p></div>
+    <div class="card" style="--c:var(--green)"><b>3 AGENT</b><h3>Your harness starts</h3><p>Any command in the right folder, with <code>{issue.title}</code> and friends filled in.</p></div>
+  </div>
+
+  <h2>One file of rules</h2>
+  <pre><code>[[rule]]
+name = "triage-new-bugs"
+on   = "linear.issue.created"
+when = { team = "ENG", label = "bug" }
+run  = ["claude", "-p", "Triage {issue.identifier}: {issue.title}. Read-only."]
+cwd  = "~/repos/app"
+
+[[rule]]
+name = "implement-when-labeled-agent"
+on   = "linear.issue.labeled"
+when = { label = "agent" }
+run  = ["kiro-cli", "chat", "--no-interactive", "Implement {issue.identifier}: {issue.title}"]
+cwd  = "~/repos/app"</code></pre>
+
+  <h2 id="quickstart">Quickstart</h2>
+<pre><code>git clone https://github.com/jovylle/agent-event-triggers
+cd agent-event-triggers
+cp rules.example.toml rules.toml
+
+# 1. see what would happen, nothing runs
+python3 evtrig.py replay events/sample.json
+
+# 2. watch Linear (dry-run until you add --run)
+export LINEAR_API_KEY=...        # personal API key, read from the environment only
+python3 evtrig.py poll-linear
+
+# 3. go live
+python3 evtrig.py --run poll-linear</code></pre>
+
+  <h2>Built to be safe</h2>
+  <ul>
+    <li><b>Dry-run by default.</b> Nothing starts until you pass <code>--run</code>.</li>
+    <li><b>No shell.</b> Actions are argument lists. An issue titled <code>$(rm -rf ~)</code> stays plain text.</li>
+    <li><b>First poll is a baseline.</b> History never fires.</li>
+    <li><b>Webhooks are verified.</b> HMAC signature, a 60 second replay window, a 202 answer straight away.</li>
+    <li><b>No double runs.</b> Seen events are saved, so a restart does not repeat work.</li>
+    <li><b>Per-action timeout</b> so one stuck agent cannot hold the rest.</li>
+  </ul>
+
+  <p class="note">Status: v0.1. The replay path, rule matching, injection safety and webhook signature check are tested locally. The Linear polling and webhook payload handling follow Linear's documented shapes but have not been run against a live workspace yet. Try it in dry-run first.</p>
+
+  <h2>Other tools worth knowing</h2>
+  <p>If you want a visual builder or a Linear agent that appears in the assignee list, look at Activepieces, Windmill, Trigger.dev, or Cyrus. This project is the small version: one file, one rules file, any harness.</p>
+</main>
+
+<footer class="wrap">MIT licensed · <a href="https://github.com/jovylle/agent-event-triggers">github.com/jovylle/agent-event-triggers</a></footer>
+</body>
+</html>
